@@ -1,0 +1,28 @@
+pluginManagement {
+    includeBuild('../.dart_tool/wiremit-gradle-bridge')
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+    resolutionStrategy {
+        eachPlugin {
+            if (requested.id.id == 'org.jetbrains.kotlin.android') {
+                useModule("org.jetbrains.kotlin:kotlin-gradle-plugin:${requested.version}")
+            }
+            if (requested.id.id == 'com.android.application') {
+                useModule("com.android.tools.build:gradle:${requested.version}")
+            }
+        }
+    }
+}
+
+plugins {
+    id 'dev.flutter.flutter-plugin-loader' version '1.0.0'
+    id 'com.android.application' version '8.11.1' apply false
+    id 'org.jetbrains.kotlin.android' version '2.2.21' apply false
+}
+
+rootProject.buildFileName = '.wiremit-device-root.gradle'
+include ':app'
+project(':app').buildFileName = '.wiremit-device-app.gradle'

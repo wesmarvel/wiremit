@@ -1,0 +1,19 @@
+{
+  "customer": {"id": "customer-1", "name": "Wesley Mambinge"},
+  "balance": {"minorUnits": 124050, "currency": "USD"},
+  "card": {
+    "id": "card-4417",
+    "name": "Wiremit Visa",
+    "lastFour": "4417",
+    "expiryMonth": 8,
+    "expiryYear": 2029,
+    "walletEligible": true
+  },
+  "activity": {
+    "seed": 4417,
+    "count": 1000,
+    "newestAt": "2026-12-10T08:52:00+02:00",
+    "titles": ["Family transfer", "Mobile top-up", "Bill payment", "Card purchase"],
+    "statuses": ["paid", "paid", "paid", "pending", "failed", "cancelled"]
+  }
+}
