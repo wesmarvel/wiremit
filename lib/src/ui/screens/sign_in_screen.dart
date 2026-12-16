@@ -14,7 +14,11 @@ import 'launch_intro.dart';
 /// On a cold start the launch intro's coins fly into the mark here, and the
 /// rest of the screen rises in as the intro clears.
 class SignInScreen extends StatefulWidget {
-  const SignInScreen({super.key});
+  const SignInScreen({super.key, this.demo});
+
+  /// Details of the demo account, shown under the form with a button that
+  /// fills them in. Nothing is shown without them.
+  final ({String email, String password})? demo;
 
   @override
   State<SignInScreen> createState() => _SignInScreenState();
@@ -45,6 +49,13 @@ class _SignInScreenState extends State<SignInScreen>
     }
   }
 
+  void _fillDemo(({String email, String password}) demo) {
+    _email.text = demo.email;
+    _password.text = demo.password;
+    // Clears any "Enter your…" messages left from an empty submit.
+    _form.currentState!.validate();
+  }
+
   void _submit() {
     final auth = context.read<AuthBloc>();
     if (auth.state.phase == AuthPhase.signingIn ||
@@ -71,7 +82,7 @@ class _SignInScreenState extends State<SignInScreen>
     // From the screen, not the viewport, so the panel keeps its size when the
     // keyboard opens.
     final screen = MediaQuery.sizeOf(context);
-    final heroHeight = insets.top + (screen.height * 0.4).clamp(232.0, 340.0);
+    final heroHeight = insets.top + (screen.height * 0.36).clamp(220.0, 320.0);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
@@ -135,14 +146,14 @@ class _SignInScreenState extends State<SignInScreen>
           animation: _entrance,
           at: 0.27,
           child: Text(
-            'Sign in with your test account to continue.',
+            'Sign in to continue.',
             textAlign: TextAlign.center,
             style: context.wmText.bodyMedium?.copyWith(
               color: colors.secondaryInk,
             ),
           ),
         ),
-        const SizedBox(height: WmTokens.xxl),
+        const SizedBox(height: WmTokens.xl),
         AutofillGroup(
           child: Form(
             key: _form,
@@ -230,6 +241,18 @@ class _SignInScreenState extends State<SignInScreen>
             ),
           ),
         ),
+        if (widget.demo case final demo?) ...[
+          const SizedBox(height: WmTokens.lg),
+          _Rise(
+            animation: _entrance,
+            at: 0.55,
+            child: _DemoAccount(
+              email: demo.email,
+              password: demo.password,
+              onUse: busy ? null : () => _fillDemo(demo),
+            ),
+          ),
+        ],
       ],
     );
   }
@@ -262,9 +285,9 @@ class _SignInScreenState extends State<SignInScreen>
       fillColor: colors.softSurface,
       contentPadding: const EdgeInsets.fromLTRB(
         WmTokens.lg,
-        WmTokens.lg + 2,
         WmTokens.lg,
-        WmTokens.md + 2,
+        WmTokens.lg,
+        WmTokens.md,
       ),
       border: const _FieldBorder(),
       enabledBorder: const _FieldBorder(),
@@ -486,6 +509,85 @@ class _Expanding extends StatelessWidget {
       curve: WmTokens.motionCurve,
       alignment: Alignment.topCenter,
       child: child,
+    );
+  }
+}
+
+/// The demo account's details, with a button that fills them in.
+class _DemoAccount extends StatelessWidget {
+  const _DemoAccount({
+    required this.email,
+    required this.password,
+    required this.onUse,
+  });
+
+  final String email;
+  final String password;
+  final VoidCallback? onUse;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.wmColors;
+    final text = context.wmText;
+    Widget detail(String label, String value) => Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(
+            text: '$label  ',
+            style: TextStyle(color: colors.secondaryInk),
+          ),
+          TextSpan(
+            text: value,
+            style: TextStyle(color: colors.ink, fontWeight: FontWeight.w500),
+          ),
+        ],
+      ),
+      style: text.bodySmall,
+    );
+
+    return DecoratedBox(
+      key: const ValueKey('sign-in-demo'),
+      decoration: BoxDecoration(
+        color: colors.primary.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: colors.primary.withValues(alpha: 0.2)),
+      ),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(
+          WmTokens.lg,
+          WmTokens.md,
+          WmTokens.sm,
+          WmTokens.md,
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(Icons.key_rounded, size: 16, color: colors.primary),
+                      const SizedBox(width: WmTokens.xs + 2),
+                      Flexible(
+                        child: Text('Demo account', style: text.titleSmall),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 2),
+                  detail('Email', email),
+                  detail('Password', password),
+                ],
+              ),
+            ),
+            const SizedBox(width: WmTokens.xs),
+            TextButton(
+              onPressed: onUse,
+              child: const Text('Fill in'),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

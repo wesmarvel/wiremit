@@ -1,5 +1,5 @@
 {
-  "customer": {"id": "customer-1", "name": "Wesley Mambinge"},
+  "customer": {"id": "customer-1", "name": "Rudo Moyo"},
   "balance": {"minorUnits": 124050, "currency": "USD"},
   "card": {
     "id": "card-4417",

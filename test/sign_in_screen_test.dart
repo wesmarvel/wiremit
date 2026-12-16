@@ -8,10 +8,15 @@ import 'package:wiremit/wiremit.dart';
 import 'package:wm_ui/wm_ui.dart';
 
 const _account = DemoAccount(name: 'Test Person', email: 'test@wiremit.test');
+const _demo = (email: 'test@wiremit.test', password: 'right');
 
 /// The sign-in screen on a phone, with motion reduced so the logo holds still
 /// and the form is shown at once.
-Widget _screen(AuthBloc auth, {double textScale = 1}) => BlocProvider.value(
+Widget _screen(
+  AuthBloc auth, {
+  double textScale = 1,
+  ({String email, String password})? demo = _demo,
+}) => BlocProvider.value(
   value: auth,
   child: MaterialApp(
     theme: WmTheme.light,
@@ -22,7 +27,7 @@ Widget _screen(AuthBloc auth, {double textScale = 1}) => BlocProvider.value(
       ),
       child: child!,
     ),
-    home: const SignInScreen(),
+    home: SignInScreen(demo: demo),
   ),
 );
 
@@ -98,6 +103,40 @@ void main() {
     unawaited(auth.close());
   });
 
+  testWidgets('the demo account fills in the form', (tester) async {
+    _usePhone(tester, const Size(390, 844));
+    makeAuth();
+    await tester.pumpWidget(_screen(auth));
+    await tester.tap(find.text('Sign in'));
+    await tester.pumpAndSettle();
+    expect(find.text('Enter your password.'), findsOneWidget);
+
+    expect(find.text('Demo account'), findsOneWidget);
+    await tester.ensureVisible(find.text('Fill in'));
+    await tester.tap(find.text('Fill in'));
+    await tester.pump();
+    expect(find.text('Enter your password.'), findsNothing);
+
+    await tester.ensureVisible(find.text('Sign in'));
+    await tester.tap(find.text('Sign in'));
+    await tester.pumpAndSettle();
+    expect(attempts, [('test@wiremit.test', 'right')]);
+    expect(auth.state.phase, AuthPhase.signedIn);
+    unawaited(auth.close());
+  });
+
+  testWidgets('without demo details no demo account is offered', (
+    tester,
+  ) async {
+    _usePhone(tester, const Size(390, 844));
+    makeAuth();
+    await tester.pumpWidget(_screen(auth, demo: null));
+
+    expect(find.text('Demo account'), findsNothing);
+    expect(find.text('Fill in'), findsNothing);
+    unawaited(auth.close());
+  });
+
   testWidgets('the password can be shown and hidden again', (tester) async {
     _usePhone(tester, const Size(390, 844));
     makeAuth();
@@ -131,6 +170,9 @@ void main() {
     await tester.ensureVisible(find.text('Sign in'));
     await tester.pumpAndSettle();
     expect(find.text('Sign in').hitTestable(), findsOneWidget);
+    await tester.ensureVisible(find.text('Fill in'));
+    await tester.pumpAndSettle();
+    expect(find.text('Fill in').hitTestable(), findsOneWidget);
     unawaited(auth.close());
   });
 }

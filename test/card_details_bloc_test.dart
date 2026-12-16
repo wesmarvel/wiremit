@@ -12,7 +12,7 @@ const _reveal = CardDetailsRevealRequested(
     expiryYear: 2029,
     walletEligible: true,
   ),
-  cardholder: 'Wesley Mambinge',
+  cardholder: 'Rudo Moyo',
 );
 
 void main() {

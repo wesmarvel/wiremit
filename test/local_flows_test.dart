@@ -105,7 +105,7 @@ void main() {
         (state) => state.phase == DashboardPhase.ready,
       );
       final data = first.dashboard!;
-      expect(data.customer.name, 'Wesley Mambinge');
+      expect(data.customer.name, 'Rudo Moyo');
       expect(formatMoney(data.balance), 'USD 1,240.50');
       expect(data.card.expiryLabel, '08/29');
       expect(data.activity.map((item) => item.id).toSet(), hasLength(1000));

@@ -1,4 +1,10 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as path;
+import 'package:sqlite3/sqlite3.dart';
+import 'package:wiremit/src/data/local/demo_account_seed.dart';
+import 'package:wiremit/src/data/local/wiremit_database.dart';
 import 'package:wiremit/wiremit.dart';
 
 import 'support/ui_harness.dart';
@@ -6,13 +12,13 @@ import 'support/ui_harness.dart';
 void main() {
   setUpAll(useHostSqlite);
 
-  test('SQLite seeds Wesley as the sole demo account', () async {
+  test('SQLite seeds Rudo as the sole demo account', () async {
     final harness = UiHarness();
     addTearDown(harness.close);
 
     final credential = harness.database.demoCredential();
-    expect(credential.account.name, 'Wesley Mambinge');
-    expect(credential.account.email, 'wesley@wiremit.test');
+    expect(credential.account.name, 'Rudo Moyo');
+    expect(credential.account.email, 'rudo@wiremit.test');
     expect(
       await harness.repository.authenticate('someone@wiremit.test', 'wrong'),
       isNull,
@@ -23,23 +29,52 @@ void main() {
     );
   });
 
-  test('the README demo password signs in to the seeded account', () async {
+  test('the demo password signs in to the seeded account', () async {
     final harness = UiHarness();
     addTearDown(harness.close);
 
+    expect(DemoAccountSeed.password, 'Wiremit-Demo-2026');
     final account = await harness.repository.authenticate(
-      ' Wesley@Wiremit.Test ',
-      'Wiremit-Demo-2026',
+      ' Rudo@Wiremit.Test ',
+      DemoAccountSeed.password,
     );
-    expect(account?.email, 'wesley@wiremit.test');
+    expect(account?.email, 'rudo@wiremit.test');
+  });
+
+  test('an install seeded with the earlier test user moves to Rudo', () {
+    final directory = Directory.systemTemp.createTempSync('wiremit-test-');
+    final dbPath = path.join(directory.path, 'wiremit.sqlite3');
+    addTearDown(() => directory.deleteSync(recursive: true));
+    WiremitDatabase.open(dbPath).close();
+
+    final old = sqlite3.open(dbPath);
+    old.execute(
+      "UPDATE demo_account SET name = 'Wesley Mambinge', "
+      "email = 'wesley@wiremit.test' WHERE id = 1",
+    );
+    old.userVersion = 3;
+    old.dispose();
+
+    final upgraded = WiremitDatabase.open(dbPath);
+    try {
+      final credential = upgraded.demoCredential();
+      expect(credential.account.name, 'Rudo Moyo');
+      expect(credential.account.email, 'rudo@wiremit.test');
+      expect(credential.verifier, DemoAccountSeed.verifier);
+    } finally {
+      upgraded.close();
+    }
+    final reopened = sqlite3.open(dbPath);
+    expect(reopened.userVersion, 4);
+    reopened.dispose();
   });
 
   test(
     'auth accepts a retry after failed credentials and clears on sign-out',
     () async {
       const account = DemoAccount(
-        name: 'Wesley Mambinge',
-        email: 'wesley@wiremit.test',
+        name: 'Rudo Moyo',
+        email: 'rudo@wiremit.test',
       );
       final bloc = AuthBloc(
         (email, password) async =>
@@ -54,7 +89,7 @@ void main() {
       );
       bloc.add(
         const AuthSignInRequested(
-          email: 'wesley@wiremit.test',
+          email: 'rudo@wiremit.test',
           password: 'wrong',
         ),
       );
@@ -65,7 +100,7 @@ void main() {
       );
       bloc.add(
         const AuthSignInRequested(
-          email: 'wesley@wiremit.test',
+          email: 'rudo@wiremit.test',
           password: 'test-verifier',
         ),
       );

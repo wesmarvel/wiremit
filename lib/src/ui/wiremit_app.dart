@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wm_ui/wm_ui.dart';
 
 import '../../wiremit.dart';
+import '../data/local/demo_account_seed.dart';
 import 'screens/activity_screen.dart';
 import 'screens/card_screen.dart';
 import 'screens/dashboard_screen.dart';
@@ -133,7 +134,14 @@ class WiremitApp extends StatelessWidget {
                   previous.account != current.account,
               builder: (context, state) {
                 final account = state.account;
-                if (account == null) return const SignInScreen();
+                if (account == null) {
+                  return SignInScreen(
+                    demo: (
+                      email: DemoAccountSeed.account.email,
+                      password: DemoAccountSeed.password,
+                    ),
+                  );
+                }
                 return WiremitHome(
                   walletProvider: logic.platformWallet,
                   controls: logic.mockApiControls,

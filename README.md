@@ -13,7 +13,7 @@ flutter analyze
 flutter test
 ```
 
-- Sign in with the local test account: email `wesley@wiremit.test`, password `Wiremit-Demo-2026`. The app asks for sign-in again after a cold start.
+- Sign in as the demo user, Rudo Moyo: email `rudo@wiremit.test`, password `Wiremit-Demo-2026`. The sign-in screen shows these details and can fill them in. The app asks for sign-in again after a cold start.
 - In **Profile**, choose System, Light, or Dark. Open **Component gallery** to preview the shared widgets.
 - In a debug build, **Profile → Demo controls** can fail the next dashboard refresh or selfie check and simulate approval after submission.
 - For the mock wallet code, use any six digits other than `000000`. Three incorrect codes end the attempt.

@@ -19,7 +19,7 @@ final class WiremitDatabase {
       _db.execute('PRAGMA secure_delete = ON');
       _transaction(() {
         final version = _db.userVersion;
-        if (version < 0 || version > 3) {
+        if (version < 0 || version > 4) {
           throw StateError('Unsupported database version $version');
         }
         if (version == 0) _createSchema();
@@ -51,8 +51,15 @@ final class WiremitDatabase {
             DemoAccountSeed.verifier,
             DemoAccountSeed.iterations,
           ]);
-          _db.userVersion = 3;
         }
+        if (version == 3) {
+          // Version 3 seeded an earlier test user; the password is unchanged.
+          _db.execute(
+            'UPDATE demo_account SET name = ?, email = ? WHERE id = 1',
+            [DemoAccountSeed.account.name, DemoAccountSeed.account.email],
+          );
+        }
+        _db.userVersion = 4;
       });
     } catch (_) {
       _db.dispose();
