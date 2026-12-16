@@ -2,16 +2,60 @@
 
 Wiremit is a Flutter demo with a dashboard, a mock wallet setup, and document and selfie verification. The app uses the sample account and seeded transactions bundled with it.
 
-## Run locally
+## Set up and run
 
-Use Flutter stable with an Android device or emulator, or Xcode and CocoaPods for iOS.
+### What you need
+
+- Flutter 3.41.9 on the stable channel. CI uses this version; the app needs at least Flutter 3.35. Run `flutter doctor` and fix what it reports for the platform you want.
+- For Android: Android Studio with the Android SDK, and an emulator or phone on Android 7.0 (API 24) or later. The build uses JDK 17, which comes with Android Studio.
+- For iOS: a Mac with Xcode and CocoaPods, and a simulator or iPhone on iOS 13 or later.
+
+### Get the code
 
 ```sh
+git clone https://github.com/wesmarvel/wiremit.git
+cd wiremit
 flutter pub get
-flutter run
+```
+
+`flutter pub get` in the root folder also fetches `packages/wm_ui`, the app's design-system package, because both are in one pub workspace.
+
+### Run on Android
+
+1. Start an emulator from Android Studio's Device Manager, or connect a phone with USB debugging turned on.
+2. Run `flutter devices` to check that Flutter sees it.
+3. Run `flutter run`. With more than one device connected, add `-d` and the device ID.
+
+To run a release build, use `flutter run --release`. To get an installable file, run `flutter build apk --release`; the APK is written to `build/app/outputs/flutter-apk/app-release.apk`. Release builds are signed with the debug key, so they install for testing but cannot go to the Play Store.
+
+### Run on iOS
+
+1. Open a simulator with `open -a Simulator`.
+2. Run `flutter run`. The first build installs the CocoaPods dependencies and takes a few minutes.
+
+For an iPhone, open `ios/Runner.xcworkspace` in Xcode. Under **Runner → Signing & Capabilities**, choose your team, and change the bundle identifier if Xcode says it is taken. Then connect the phone and run `flutter run`.
+
+### Set up the device
+
+- Showing card details asks for the device's screen lock. Without one, the details stay hidden.
+  - Android emulator: set a PIN in **Settings → Security**.
+  - iOS Simulator: choose **Features → Face ID → Enrolled**. When the prompt appears, choose **Features → Face ID → Matching Face**.
+- The document and selfie steps ask for camera access. Devices without a camera can use the options under **Try the app**.
+
+### Check and test
+
+```sh
 flutter analyze
+dart format --output=none --set-exit-if-changed lib test packages/wm_ui/lib
 flutter test
 ```
+
+CI runs these checks on Windows.
+
+- The golden images in `test/goldens` were made on Windows. Text renders slightly differently on macOS and Linux, so `test/ui_golden_test.dart` can fail there.
+- On Linux, the SQLite tests need the system library: install `libsqlite3-dev`.
+
+### Try the app
 
 - Sign in as the demo user, Rudo Moyo: email `rudo@wiremit.test`, password `Wiremit-Demo-2026`. The sign-in screen shows these details and can fill them in. The app asks for sign-in again after a cold start.
 - In **Profile**, choose System, Light, or Dark. Open **Component gallery** to preview the shared widgets.

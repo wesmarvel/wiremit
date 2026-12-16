@@ -581,10 +581,7 @@ class _DemoAccount extends StatelessWidget {
               ),
             ),
             const SizedBox(width: WmTokens.xs),
-            TextButton(
-              onPressed: onUse,
-              child: const Text('Fill in'),
-            ),
+            TextButton(onPressed: onUse, child: const Text('Fill in')),
           ],
         ),
       ),
